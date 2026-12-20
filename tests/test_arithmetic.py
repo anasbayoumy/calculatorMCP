@@ -5,7 +5,7 @@ from fastmcp.exceptions import ToolError
 from calculator_mcp.server import mcp
 from calculator_mcp.tools import arithmetic
 
-TOOLS = {"add", "subtract", "multiply", "divide", "modulo", "power"}
+TOOLS = {"add", "subtract", "multiply", "divide", "modulo", "power", "sqrt", "evaluate"}
 
 
 async def call(name, args):

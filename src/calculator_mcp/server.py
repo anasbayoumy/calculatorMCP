@@ -4,15 +4,18 @@ import argparse
 
 from fastmcp import FastMCP
 
-from calculator_mcp.tools import arithmetic
+from calculator_mcp.tools import advanced, arithmetic, expression
 
 INSTRUCTIONS = (
     "A calculator. Use the arithmetic tools (add, subtract, multiply, divide, "
-    "modulo, power) for exact numeric computation instead of doing math yourself."
+    "modulo, power), sqrt, and evaluate (for whole expressions) for exact numeric "
+    "computation instead of doing math yourself."
 )
 
 mcp = FastMCP("Calculator", mask_error_details=True, instructions=INSTRUCTIONS)
 arithmetic.register(mcp)
+advanced.register(mcp)
+expression.register(mcp)
 
 
 def main(argv: list[str] | None = None) -> None:

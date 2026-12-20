@@ -23,6 +23,6 @@ uv run pytest
 
 ## Tools
 
-`add`, `subtract`, `multiply`, `divide`, `modulo`, `power`
+`add`, `subtract`, `multiply`, `divide`, `modulo`, `power`, `sqrt`, and `evaluate` (safe AST-based expression evaluator: numbers, `+ - * / // % **`, parentheses; no `eval`).
 
 See [DESIGN.md](DESIGN.md) for the roadmap.
