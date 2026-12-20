@@ -4,6 +4,8 @@ import argparse
 
 from fastmcp import FastMCP
 
+from calculator_mcp.config import Settings
+from calculator_mcp.middleware import install_middleware
 from calculator_mcp.tools import advanced, arithmetic, expression
 
 INSTRUCTIONS = (
@@ -12,10 +14,20 @@ INSTRUCTIONS = (
     "computation instead of doing math yourself."
 )
 
-mcp = FastMCP("Calculator", mask_error_details=True, instructions=INSTRUCTIONS)
-arithmetic.register(mcp)
-advanced.register(mcp)
-expression.register(mcp)
+
+
+def create_server(settings: Settings | None = None) -> FastMCP:
+    """Build a server. Rate limits are per process (per replica)."""
+    settings = settings or Settings.from_env()
+    server = FastMCP("Calculator", mask_error_details=True, instructions=INSTRUCTIONS)
+    arithmetic.register(server)
+    advanced.register(server)
+    expression.register(server)
+    install_middleware(server, settings)
+    return server
+
+
+mcp = create_server()
 
 
 def main(argv: list[str] | None = None) -> None:

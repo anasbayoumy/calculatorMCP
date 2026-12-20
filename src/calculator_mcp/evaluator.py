@@ -7,6 +7,7 @@ to the individual tools.
 """
 
 import ast
+import warnings
 from collections.abc import Callable
 
 from fastmcp.exceptions import ToolError
@@ -96,7 +97,9 @@ def evaluate_expression(expr: str) -> float:
     if _paren_depth(expr) > MAX_DEPTH:
         raise ToolError(f"Expression is nested too deeply (maximum depth {MAX_DEPTH}).")
     try:
-        tree = ast.parse(expr.strip(), mode="eval")
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")  # e.g. "1if 1else 2" SyntaxWarning
+            tree = ast.parse(expr.strip(), mode="eval")
     except SyntaxError:
         raise ToolError("Invalid expression syntax. " + _ALLOWED) from None
     except (RecursionError, MemoryError):

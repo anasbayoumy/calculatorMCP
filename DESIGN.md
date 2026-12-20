@@ -12,6 +12,11 @@ Python 3.11+, `fastmcp>=4.2,<4.3`, uv, pytest (+ pytest-asyncio).
 - `timeout=2.0` on `evaluate`.
 - `RateLimitingMiddleware` with `get_client_id` derived from client IP (default is one global bucket; limits are per replica).
 - `ResponseLimitingMiddleware`.
+- Middleware order (first = outermost): logging, rate limiting, response limiting. Logging payloads are off (no tool arguments in logs); logs go to stderr.
+- Rate limits are per process/replica, not shared across replicas.
+- Client IP: peer IP by default. `CALC_TRUSTED_PROXY_HOPS=N` takes the Nth `X-Forwarded-For` entry from the RIGHT (the leftmost entries are client-controlled and spoofable); too few or invalid entries fall back to the peer IP.
+- `ResponseLimitingMiddleware` is wired but limited to no tools (`RESPONSE_LIMITED_TOOLS = []`): it strips `output_schema` from every tool it covers, and every result is one float with `evaluate` input capped at 200 chars, so responses are inherently tiny.
+- `ErrorHandlingMiddleware` deliberately not used: it rewrites `ToolError` into `MCPError("Internal error: ...")`, changing client-visible results.
 - Host/Origin protection.
 - No auth at launch.
 
@@ -24,5 +29,5 @@ Python 3.11+, `fastmcp>=4.2,<4.3`, uv, pytest (+ pytest-asyncio).
 ## Phases
 1. Core + arithmetic + tests
 2. Evaluator + sqrt (done)
-3. Middleware hardening
+3. Middleware hardening (done)
 4. HTTP / Docker / health / CI
