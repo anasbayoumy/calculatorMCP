@@ -3,6 +3,8 @@
 import argparse
 
 from fastmcp import FastMCP
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
 from calculator_mcp.config import Settings
 from calculator_mcp.middleware import install_middleware
@@ -24,6 +26,12 @@ def create_server(settings: Settings | None = None) -> FastMCP:
     advanced.register(server)
     expression.register(server)
     install_middleware(server, settings)
+
+    # Custom routes bypass MCP middleware (rate limiting, logging) and any auth.
+    @server.custom_route("/health", methods=["GET"])
+    async def health(request: Request) -> JSONResponse:
+        return JSONResponse({"status": "ok"})
+
     return server
 
 
@@ -37,7 +45,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args(argv)
     if args.transport == "http":
-        mcp.run(transport="http", host=args.host, port=args.port)
+        from calculator_mcp.asgi import serve
+
+        serve(args.host, args.port)
     else:
         mcp.run()
 

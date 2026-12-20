@@ -1,4 +1,4 @@
-"""Middleware wiring: rate limiting, response limiting and logging."""
+"""Middleware wiring: usage metrics, logging, rate limiting and response limiting."""
 
 import ipaddress
 import logging
@@ -10,6 +10,7 @@ from fastmcp.server.middleware import MiddlewareContext
 from fastmcp.server.middleware.logging import LoggingMiddleware, StructuredLoggingMiddleware
 from fastmcp.server.middleware.rate_limiting import RateLimitingMiddleware
 from fastmcp.server.middleware.response_limiting import ResponseLimitingMiddleware
+from fastmcp.server.middleware.usage import UsageMiddleware
 
 from calculator_mcp.config import Settings
 
@@ -77,10 +78,15 @@ def _stderr_logger(name: str) -> logging.Logger:
 
 def install_middleware(mcp: FastMCP, settings: Settings) -> None:
     # Order matters: the first middleware added is the OUTERMOST.
-    # 1. Logging (outermost): sees every request, including ones rejected below.
+    # 0. Usage metrics (outermost): UsageMiddleware must come first so its duration
+    #    covers the whole request and its error classification matches what the
+    #    client receives, including rate-limit rejections. No-op without an
+    #    OpenTelemetry SDK/exporter configured.
+    # 1. Logging: sees every request, including ones rejected below.
     #    Payloads are off, so tool arguments are never logged.
     # 2. Rate limiting: rejects abusive clients before any tool work happens.
     # 3. Response limiting (innermost): wraps only the tool result.
+    mcp.add_middleware(UsageMiddleware(user_id="omit"))  # no auth, so no user identity
     if settings.log_json:
         mcp.add_middleware(StructuredLoggingMiddleware(
             logger=_stderr_logger("calculator_mcp.access"),

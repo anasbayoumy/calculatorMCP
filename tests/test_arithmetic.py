@@ -146,14 +146,16 @@ async def test_exact_values():
 def test_main_argument_parsing(monkeypatch):
     from unittest.mock import MagicMock
 
-    from calculator_mcp import server
+    from calculator_mcp import asgi, server
 
     run = MagicMock()
     monkeypatch.setattr(server.mcp, "run", run)
+    serve = MagicMock()
+    monkeypatch.setattr(asgi, "serve", serve)
     server.main([])
     run.assert_called_once_with()
-    run.reset_mock()
     server.main(["--transport", "http", "--host", "0.0.0.0", "--port", "9000"])
-    run.assert_called_once_with(transport="http", host="0.0.0.0", port=9000)
+    serve.assert_called_once_with("0.0.0.0", 9000)
+    run.assert_called_once_with()  # stdio run was not called again for http
     with pytest.raises(SystemExit):
         server.main(["--transport", "bogus"])
